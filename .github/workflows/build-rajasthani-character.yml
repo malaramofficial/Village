@@ -1,0 +1,61 @@
+name: Build Rajasthani Mixamo Character
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-rajasthani-character.yml"
+      - "mpfb_rajasthani_character/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1
+
+      - name: Download Blender 4.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          PAGE="$(curl -fsSL https://download.blender.org/release/Blender4.5/)"
+          FILE="$(printf '%s' "$PAGE" | grep -oE 'blender-4\.5\.[0-9]+-linux-x64\.tar\.xz' | sort -Vu | tail -1)"
+          test -n "$FILE"
+          curl -fL "https://download.blender.org/release/Blender4.5/$FILE" -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender/blender" --version
+
+      - name: Install MPFB2 add-on
+        run: |
+          git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git "$RUNNER_TEMP/mpfb2"
+          mkdir -p "$HOME/.config/blender/4.5/scripts/addons"
+          cp -a "$RUNNER_TEMP/mpfb2/src/mpfb" "$HOME/.config/blender/4.5/scripts/addons/mpfb"
+
+      - name: Run character script
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          blender -b --factory-startup --python-expr "import sys; sys.path.append('$HOME/.config/blender/4.5/scripts/addons'); import mpfb; mpfb.register()" -P mpfb_rajasthani_character/create_rajasthani_character.py
+
+      - name: Upload generated files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rajasthani-mixamo-character
+          path: |
+            output/rajasthani_villager_mixamo.blend
+            output/rajasthani_villager_mixamo.fbx
+            output/rajasthani_character_preview.png
+          if-no-files-found: warn
+          retention-days: 14
