@@ -46,7 +46,7 @@ jobs:
       - name: Run character script
         run: |
           mkdir -p "$GITHUB_WORKSPACE/output"
-          blender -b --factory-startup --python-expr "import bpy, os, sys; bpy.utils.extension_path_user = lambda package: os.path.join(os.path.expanduser('~'), '.config', 'blender', '4.5', 'mpfb_user_data'); sys.path.append('$HOME/.config/blender/4.5/scripts/addons'); import mpfb; mpfb.register()" -P mpfb_rajasthani_character/create_rajasthani_character.py
+          blender -b --factory-startup --python-expr "import bpy, os, sys; bpy.utils.extension_path_user = lambda package: os.path.join(os.path.expanduser('~'), '.config', 'blender', '4.5', 'mpfb_user_data'); sys.path.append('$HOME/.config/blender/4.5/scripts/addons'); bpy.ops.preferences.addon_enable(module='mpfb')" -P mpfb_rajasthani_character/create_rajasthani_character.py
           test -s output/rajasthani_villager_mixamo.blend
           test -s output/rajasthani_villager_mixamo.fbx
           test -s output/rajasthani_character_preview.png
