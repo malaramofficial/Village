@@ -17,3 +17,6 @@
 
 ## महत्वपूर्ण सीमा
 यह शुरुआती procedural outfit prototype है। कपड़े अभी अलग mesh accessories हैं; उन्हें production-quality सिलाई/कपड़े की simulation नहीं समझें। FBX Mixamo rig सहित export करने का प्रयास करता है, लेकिन export और skinning को Blender/Mixamo में जाँचकर ही final मानें।
+
+
+स्वचालित Blender बिल्ड: GitHub Actions में “Build Rajasthani Mixamo Character” workflow चलाया जाता है।
